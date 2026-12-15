@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { GODOT_VARIANT_TYPES } from "./godot-variant-types";
+
+const GodotVariantTypeSchema = z.enum(GODOT_VARIANT_TYPES);
 
 const PositionSchema = z.object({
   x: z.number(),
@@ -16,7 +19,7 @@ const StateSchema = z.object({
 
 const TransitionPayloadFieldSchema = z.object({
   name: z.string(),
-  type: z.string().optional(),
+  type: GodotVariantTypeSchema.optional(),
   description: z.string().optional(),
 });
 

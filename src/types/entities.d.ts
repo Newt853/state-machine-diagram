@@ -10,3 +10,5 @@ export type State = StateMachine["states"][number];
 export type Transition = StateMachine["transitions"][number];
 
 export type TransitionPayloadField = NonNullable<Transition["payload"]>[number];
+
+export type GodotVariantType = NonNullable<TransitionPayloadField["type"]>;
