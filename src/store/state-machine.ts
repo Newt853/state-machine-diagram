@@ -9,7 +9,7 @@ import {
 } from "~/factories/state";
 import {
   createTransition as createEmptyTransition,
-  type createTransitionProps,
+  type CreateTransitionProps,
 } from "~/factories/transition";
 
 export const useStateMachineStore = defineStore("state-machine", () => {
@@ -78,7 +78,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
     markDirty();
   }
 
-  function addTransition(props: createTransitionProps) {
+  function addTransition(props: CreateTransitionProps) {
     if (!machine.value) return;
     const transition = createEmptyTransition(props);
     machine.value.transitions.push(transition);
