@@ -16,7 +16,10 @@
 
     /* TypeScript aliases */
     "paths": {
-      "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"]
+      "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"],
+      "@/*": ["./src/components/*"],
+      "&/*": ["./src/assets/*"],
+      "~/*": ["./src/*"]
     },
 
     /* Linting */
