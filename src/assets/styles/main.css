@@ -1,6 +1,6 @@
+@import "./fonts.css";
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import "../fonts/fonts.css";
 
 @theme {
   --font-sans: "Bricolage Grotesque", sans-serif;
@@ -9,6 +9,10 @@
 @layer base {
   body {
     line-height: 1.6;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
