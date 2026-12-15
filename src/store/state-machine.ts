@@ -43,10 +43,12 @@ export const useStateMachineStore = defineStore("state-machine", () => {
   }
 
   function updateStateMachine(
-    updates: Partial<Omit<StateMachine, "states" | "transitions">>,
+    props: Partial<
+      Omit<StateMachine, "states" | "transitions" | "schemaVersion" | "id">
+    >,
   ) {
     if (!machine.value) return;
-    Object.assign(machine.value, updates);
+    Object.assign(machine.value, props);
     markDirty();
   }
 
@@ -54,19 +56,21 @@ export const useStateMachineStore = defineStore("state-machine", () => {
     if (!machine.value) return;
     const state = createEmptyState(props);
     machine.value.states.push(state);
-    if (!machine.value.initialStateId) setInitialState(state.id);
+    if (!machine.value.initialStateId) machine.value.initialStateId = state.id;
     markDirty();
   }
 
-  function updateState(id: string, updates: Partial<State>) {
+  function updateState(id: string, props: Partial<Omit<State, "id">>) {
     const state = states.value.find((item) => item.id === id);
     if (!state) return;
-    Object.assign(state, updates);
+    Object.assign(state, props);
     markDirty();
   }
 
   function removeState(id: string) {
     if (!machine.value) return;
+    const exists = machine.value.states.some((state) => state.id === id);
+    if (!exists) return;
     machine.value.states = machine.value.states.filter(
       (state) => state.id !== id,
     );
@@ -74,7 +78,8 @@ export const useStateMachineStore = defineStore("state-machine", () => {
       (transition) =>
         transition.sourceStateId !== id && transition.targetStateId !== id,
     );
-    if (machine.value.initialStateId === id) setInitialState(null);
+    if (machine.value.initialStateId === id)
+      machine.value.initialStateId = null;
     markDirty();
   }
 
@@ -85,15 +90,22 @@ export const useStateMachineStore = defineStore("state-machine", () => {
     markDirty();
   }
 
-  function updateTransition(id: string, updates: Partial<Transition>) {
+  function updateTransition(
+    id: string,
+    props: Partial<Omit<Transition, "id">>,
+  ) {
     const transition = transitions.value.find((item) => item.id === id);
     if (!transition) return;
-    Object.assign(transition, updates);
+    Object.assign(transition, props);
     markDirty();
   }
 
   function removeTransition(id: string) {
     if (!machine.value) return;
+    const exists = machine.value.transitions.some(
+      (transition) => transition.id === id,
+    );
+    if (!exists) return;
     machine.value.transitions = machine.value.transitions.filter(
       (transition) => transition.id !== id,
     );
@@ -103,6 +115,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
   function setInitialState(id: string | null) {
     if (!machine.value) return;
     if (id !== null && !states.value.some((s) => s.id === id)) return;
+    if (machine.value.initialStateId === id) return;
     machine.value.initialStateId = id;
     markDirty();
   }
