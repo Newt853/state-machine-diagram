@@ -1,4 +1,4 @@
-import { CURRENT_SCHEMA_VERSION } from "~/constants/schema";
+import { CURRENT_SCHEMA_VERSION } from "~/schema/registery";
 import type { StateMachine } from "~/types/entities";
 
 export type CreateStateMachineProps = Omit<
