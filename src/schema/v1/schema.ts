@@ -12,9 +12,9 @@ const StateSchema = z.object({
   id: z.string().min(1),
   name: z.string(),
   description: z.string().optional(),
-  type: z.enum(["normal", "final", "submachine"]),
-  childMachinePath: z.string().optional(),
   position: PositionSchema,
+  parentId: z.string().min(1),
+  isInitial: z.boolean(),
 });
 
 const TransitionPayloadFieldSchema = z.object({
@@ -35,7 +35,6 @@ export const StateMachineSchema = z.object({
   id: z.string().min(1),
   name: z.string(),
   schemaVersion: z.literal(1),
-  initialStateId: z.string().nullable(),
   states: z.array(StateSchema),
   transitions: z.array(TransitionSchema),
 });
