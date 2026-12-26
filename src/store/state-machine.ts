@@ -3,6 +3,11 @@ import type { StateMachine, State, Transition } from "~/types/entities";
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { createStateMachine as createEmptyStateMachine } from "~/factories/state-machine";
+import {
+  migrateStateMachine,
+  getSchemaVersion,
+  CURRENT_SCHEMA_VERSION,
+} from "~/schema/registery";
 
 export const useStateMachineStore = defineStore("state-machine", () => {
   // State ----------------------------------------------------------------------------------------
@@ -19,42 +24,52 @@ export const useStateMachineStore = defineStore("state-machine", () => {
     MACHINE_NOT_LOADED: `No state machine is currently loaded.`,
   };
 
-  function loadStateMachine(data: StateMachine, path?: string) {
-    machine.value = structuredClone(data);
-    filePath.value = path ?? null;
-    isDirty.value = false;
-  }
+  const machineActions = {
+    load(data: StateMachine, path?: string) {
+      const version = getSchemaVersion(data);
+      const migratedData = migrateStateMachine(structuredClone(data), version);
+      machine.value = migratedData;
+      filePath.value = path ?? null;
+      isDirty.value = false;
+    },
 
-  function newStateMachine(name: string) {
-    machine.value = createEmptyStateMachine({ name });
-    filePath.value = null;
-    isDirty.value = true;
-  }
+    new(name: string) {
+      machine.value = {
+        id: crypto.randomUUID(),
+        name,
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        states: [],
+        transitions: [],
+      };
+      filePath.value = null;
+      isDirty.value = true;
+    },
 
-  function updateStateMachine(
-    props: Partial<
-      Omit<StateMachine, "states" | "transitions" | "schemaVersion" | "id">
-    >,
-  ) {
-    if (!machine.value) return;
-    Object.assign(machine.value, props);
-    markDirty();
-  }
+    update(
+      props: Partial<
+        Omit<StateMachine, "states" | "transitions" | "schemaVersion" | "id">
+      >,
+    ) {
+      if (!machine.value) throw new Error(machineErrors.MACHINE_NOT_LOADED);
+      Object.assign(machine.value, props);
+      machineActions.makeDirty();
+    },
 
-  function markDirty() {
-    isDirty.value = true;
-  }
+    makeDirty() {
+      isDirty.value = true;
+    },
 
-  function markSaved(path?: string) {
-    if (path !== undefined) filePath.value = path;
-    isDirty.value = false;
-  }
+    markSaved(path?: string) {
+      if (path !== undefined) filePath.value = path;
+      isDirty.value = false;
+    },
 
-  function closeMachine() {
-    machine.value = null;
-    filePath.value = null;
-    isDirty.value = false;
-  }
+    close() {
+      machine.value = null;
+      filePath.value = null;
+      isDirty.value = false;
+    },
+  };
 
   // States ---------------------------------------------------------------------------------------
   const stateErrors = {
@@ -174,7 +189,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
           .forEach((i) => (i.isInitial = false));
 
       machine.value.states.push(state);
-      markDirty();
+      machineActions.makeDirty();
       return state;
     },
 
@@ -204,7 +219,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
           .forEach((i) => (i.isInitial = false));
 
       Object.assign(state, props);
-      markDirty();
+      machineActions.makeDirty();
       return state;
     },
 
@@ -223,7 +238,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
           !removeIds.has(i.sourceStateId) && !removeIds.has(i.targetStateId),
       );
 
-      markDirty();
+      machineActions.makeDirty();
       return state;
     },
   };
@@ -315,7 +330,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
         throw new Error(transitionErrors.TRANSITION_SOURCE_EQUALS_TARGET);
 
       machine.value.transitions.push(transition);
-      markDirty();
+      machineActions.makeDirty();
 
       return transition;
     },
@@ -341,7 +356,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
         throw new Error(transitionErrors.TRANSITION_SOURCE_EQUALS_TARGET);
 
       Object.assign(transition, props);
-      markDirty();
+      machineActions.makeDirty();
       return transition;
     },
 
@@ -353,26 +368,14 @@ export const useStateMachineStore = defineStore("state-machine", () => {
       machine.value.transitions = transitions.value.filter(
         (i) => i.id !== transition.id,
       );
-      markDirty();
+      machineActions.makeDirty();
       return transition;
     },
   };
 
   return {
-    machine,
-    filePath,
-    isDirty,
-
-    loadStateMachine,
-    newStateMachine,
-    updateStateMachine,
-    markSaved,
-    closeMachine,
-
-    statesList: states,
-    states: stateActions,
-
-    transitionsList: transitions,
-    transitions: transitionActions,
+    machine: { ...machineActions, ref: machine, filePath, isDirty },
+    states: { ...stateActions, ref: states },
+    transitions: { ...transitionActions, ref: transitions },
   };
 });
