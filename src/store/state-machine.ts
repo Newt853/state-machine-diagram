@@ -2,12 +2,8 @@ import type { StateMachine, State, Transition } from "~/types/entities";
 
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import { createStateMachine as createEmptyStateMachine } from "~/factories/state-machine";
-import {
-  migrateStateMachine,
-  getSchemaVersion,
-  CURRENT_SCHEMA_VERSION,
-} from "~/schema/registery";
+import { CURRENT_SCHEMA_VERSION } from "~/schema/registery";
+import { migrateMachine } from "~/services/migrations/index";
 
 export const useStateMachineStore = defineStore("state-machine", () => {
   // State ----------------------------------------------------------------------------------------
@@ -26,9 +22,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
 
   const machineActions = {
     load(data: StateMachine, path?: string) {
-      const version = getSchemaVersion(data);
-      const migratedData = migrateStateMachine(structuredClone(data), version);
-      machine.value = migratedData;
+      machine.value = migrateMachine(structuredClone(data));
       filePath.value = path ?? null;
       isDirty.value = false;
     },
