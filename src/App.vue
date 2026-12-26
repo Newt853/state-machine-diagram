@@ -8,6 +8,6 @@
 import { useStateMachineStore } from "~/store/state-machine";
 import { mockStateMachine } from "~/mocks/state-machine";
 
-const stateMachineStore = useStateMachineStore();
-stateMachineStore.loadStateMachine(mockStateMachine);
+const store = useStateMachineStore();
+store.machine.load(mockStateMachine);
 </script>
