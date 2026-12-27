@@ -11,7 +11,7 @@ export const mockStateMachine: StateMachine = {
       name: "Idle",
       position: { x: 100, y: 100 },
       description: "Player is standing still.",
-      isInitial: true,
+      isInitial: false,
       parentId: "machine-player-controller",
     },
     {
@@ -37,6 +37,22 @@ export const mockStateMachine: StateMachine = {
       description: "Player has died.",
       isInitial: false,
       parentId: "machine-player-controller",
+    },
+    {
+      id: "state-attack",
+      name: "Attack",
+      position: { x: 1000, y: 300 },
+      description: "Player has died.",
+      isInitial: true,
+      parentId: "machine-player-controller",
+    },
+    {
+      id: "state-attack-punch",
+      name: "Punch",
+      position: { x: 1300, y: 300 },
+      description: "Player has died.",
+      isInitial: true,
+      parentId: "state-attack",
     },
   ],
 

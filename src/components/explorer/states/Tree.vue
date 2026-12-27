@@ -4,6 +4,7 @@
     :items="contextMenuItems"
     :disabled="props.disabled"
     :content="{ onCloseAutoFocus: returnFocus }"
+    :ui="{ itemLeadingIcon: 'size-4' }"
   >
     <div @contextmenu.capture="guardContextMenu">
       <UTree
@@ -11,11 +12,52 @@
         :items="tree.items"
         :get-key="(item) => item.id"
         :disabled="props.disabled"
-        :ui="{ linkLeadingIcon: 'size-4' }"
         @contextmenu="handleContextMenu"
         @pointerdown="handlePointerDown"
         @keydown="handleKeyDown"
-      />
+      >
+        <template #item-trailing="{ item, expanded, selected }">
+          <div
+            class="flex flex-row-reverse items-center gap-1 *:shrink-0 *:size-5"
+          >
+            <div>
+              <UTooltip
+                v-if="
+                  item.id !== 'root' &&
+                  item.children &&
+                  item.children.length > 0
+                "
+                :text="expanded ? 'Collapse' : 'Expand'"
+              >
+                <UIcon
+                  name="i-lucide-chevron-down"
+                  class="size-full transition-all outline-none group-hover:text-default"
+                  :class="[
+                    expanded ? 'rotate-180' : '',
+                    selected ? 'text-default' : `text-default/50`,
+                  ]"
+                />
+              </UTooltip>
+            </div>
+            <div>
+              <UTooltip v-if="item.isInitial" text="Initial State">
+                <UIcon
+                  name="i-lucide-asterisk"
+                  class="text-primary size-full"
+                />
+              </UTooltip>
+            </div>
+          </div>
+        </template>
+
+        <template #item-leading="{ item }">
+          <div class="flex items-center gap-1">
+            <UTooltip :text="item.id === 'root' ? 'Machine' : 'State'">
+              <UIcon v-if="item.icon" :name="item.icon" class="size-4" />
+            </UTooltip>
+          </div>
+        </template>
+      </UTree>
     </div>
   </UContextMenu>
 </template>
@@ -29,6 +71,7 @@ import { State } from "~/types/entities";
 type TreeMarker = `state-key-${string}`;
 interface StatesTreeItem extends Omit<TreeItem, "children"> {
   id: string;
+  isInitial: boolean;
   children?: StatesTreeItem[];
   options?: ContextMenuItem[];
 }
@@ -42,11 +85,10 @@ interface ContextMenuContext {
   opener: HTMLElement;
 }
 
-//#region Props ------------------------------------------------------------------------------------------
+// Props ------------------------------------------------------------------------------------------
 const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
   disabled: false,
 });
-//#endregion
 
 // States -----------------------------------------------------------------------------------------
 const store = useStateMachineStore();
@@ -60,6 +102,15 @@ const tree = computed(() => {
   function decorateState(state: State): StatesTreeItem {
     const marker = generateMarker(state.id);
 
+    const options: (ContextMenuItem | null)[] = [
+      { label: "Add State", icon: "i-lucide-diamond-plus" },
+      state.isInitial
+        ? null
+        : { label: "Set as Initial", icon: "i-lucide-asterisk" },
+      { label: "Edit State", icon: "i-lucide-pencil" },
+      { label: "Remove State", icon: "i-lucide-trash", color: "error" },
+    ];
+
     const result: StatesTreeItem = {
       id: state.id,
       label: state.name,
@@ -68,18 +119,11 @@ const tree = computed(() => {
       disabled: false,
       class: [marker],
       children: store.states.getChildren(state.id).map(decorateState),
-      options: [
-        [{ label: `selected: ${state.id}` }],
-        [
-          { label: "New State" },
-          { label: "Edit State" },
-          { label: "Remove State", color: "error" },
-        ],
-      ],
+      isInitial: state.isInitial,
+      options: options.filter((i) => i !== null),
     };
 
     map.set(marker, result);
-
     return result;
   }
 
@@ -90,12 +134,18 @@ const tree = computed(() => {
     label: store.machine.ref?.name ?? "Root",
     icon: "i-lucide-diagram-flow-horizontal",
     defaultExpanded: true,
-    children: store.states.ref.map(decorateState),
+    children: store.states.ref
+      .filter((i) => store.states.isTopLevel(i.id))
+      .map(decorateState),
+    isInitial: false,
     class: [rootMarker],
-    options: [{ label: "New State" }, { label: "Edit Machine" }],
+    options: [
+      { label: "Add State", icon: "i-lucide-diamond-plus" },
+      { label: "Edit Machine", icon: "i-lucide-pencil" },
+    ],
     onSelect: (e: Event) => e.preventDefault(),
+    onToggle: (e: Event) => e.preventDefault(),
   };
-
   map.set(rootMarker, rootItem);
 
   return { items: [rootItem], map };
