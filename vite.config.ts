@@ -15,6 +15,10 @@ export default defineConfig(() => ({
         colors: {
           neutral: "zinc",
         },
+        tree: {
+          variants: { size: { md: { linkLeadingIcon: "size-4" } } },
+        },
+        contextMenu: { slots: { content: "min-w-48" } },
         button: {
           defaultVariants: {
             variant: "soft",
