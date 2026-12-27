@@ -12,14 +12,14 @@
       <div
         class="grid grid-rows-1 grid-cols-[minmax(0,96px)_auto_minmax(0,96px)_minmax(32px,3fr)] grow"
       >
-        <UTooltip :text="source.name">
+        <UTooltip :text="getStateTooltipText(source.name)">
           <span class="state" data-action="source">{{ source.name }}</span>
         </UTooltip>
         <UIcon
           name="i-lucide-arrow-right"
           class="size-4 opacity-50 shrink-0 mx-1 place-self-center"
         />
-        <UTooltip :text="target.name">
+        <UTooltip :text="getStateTooltipText(target.name)">
           <span class="state" data-action="target">{{ target.name }}</span>
         </UTooltip>
         <UTooltip :text="condition">
@@ -57,6 +57,10 @@ const options: ContextMenuItem[] = [
   { label: "Edit Transition", icon: "i-lucide-pencil" },
   { label: "Remove Transition", icon: "i-lucide-trash", color: "error" },
 ];
+
+function getStateTooltipText(stateName: string): string {
+  return `Go to "${stateName}" State`;
+}
 
 function handleClick(event: MouseEvent) {
   const target = event.target as HTMLElement;
