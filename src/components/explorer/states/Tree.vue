@@ -2,60 +2,19 @@
   <UContextMenu
     v-model:open="isContextMenuOpen"
     :items="contextMenuItems"
-    :disabled="props.disabled"
     :content="{ onCloseAutoFocus: returnFocus }"
-    :ui="{ itemLeadingIcon: 'size-4' }"
   >
     <div @contextmenu.capture="guardContextMenu">
       <UTree
         selection-behavior="replace"
         :items="tree.items"
         :get-key="(item) => item.id"
-        :disabled="props.disabled"
         @contextmenu="handleContextMenu"
         @pointerdown="handlePointerDown"
         @keydown="handleKeyDown"
       >
         <template #item-trailing="{ item, expanded, selected }">
-          <div
-            class="flex flex-row-reverse items-center gap-1 *:shrink-0 *:size-5"
-          >
-            <div>
-              <UTooltip
-                v-if="
-                  item.id !== 'root' &&
-                  item.children &&
-                  item.children.length > 0
-                "
-                :text="expanded ? 'Collapse' : 'Expand'"
-              >
-                <UIcon
-                  name="i-lucide-chevron-down"
-                  class="size-full transition-all outline-none group-hover:text-default"
-                  :class="[
-                    expanded ? 'rotate-180' : '',
-                    selected ? 'text-default' : `text-default/50`,
-                  ]"
-                />
-              </UTooltip>
-            </div>
-            <div>
-              <UTooltip v-if="item.isInitial" text="Initial State">
-                <UIcon
-                  name="i-lucide-asterisk"
-                  class="text-primary size-full"
-                />
-              </UTooltip>
-            </div>
-          </div>
-        </template>
-
-        <template #item-leading="{ item }">
-          <div class="flex items-center gap-1">
-            <UTooltip :text="item.id === 'root' ? 'Machine' : 'State'">
-              <UIcon v-if="item.icon" :name="item.icon" class="size-4" />
-            </UTooltip>
-          </div>
+          <TreeItemTrailing :item :expanded :selected />
         </template>
       </UTree>
     </div>
@@ -63,32 +22,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { TreeItem, ContextMenuItem } from "@nuxt/ui";
+import type { ContextMenuItem } from "@nuxt/ui";
+import type {
+  ContextTarget,
+  StatesTreeItem,
+  ContextMenuContext,
+  TreeMarker,
+} from "./types";
+
 import { computed, ref, shallowRef, watch } from "vue";
 import { useStateMachineStore } from "~/store/state-machine";
 import { State } from "~/types/entities";
 
-type TreeMarker = `state-key-${string}`;
-interface StatesTreeItem extends Omit<TreeItem, "children"> {
-  id: string;
-  isInitial: boolean;
-  children?: StatesTreeItem[];
-  options?: ContextMenuItem[];
-}
-interface ContextTarget {
-  element: HTMLElement;
-  key: TreeMarker;
-  item: StatesTreeItem;
-}
-interface ContextMenuContext {
-  key: TreeMarker;
-  opener: HTMLElement;
-}
-
-// Props ------------------------------------------------------------------------------------------
-const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
-  disabled: false,
-});
+import TreeItemTrailing from "./TreeItemTrailing.vue";
 
 // States -----------------------------------------------------------------------------------------
 const store = useStateMachineStore();
@@ -194,8 +140,6 @@ function resolveContextTarget(
 }
 
 function handleContextMenu(event: MouseEvent | KeyboardEvent) {
-  if (props.disabled) return false;
-
   const target = resolveContextTarget(event.target);
 
   if (!target) return false;
@@ -242,7 +186,7 @@ function handleKeyDown(event: KeyboardEvent) {
 function returnFocus(event: Event) {
   const opener = context.value?.opener;
 
-  if (opener?.isConnected && !props.disabled) {
+  if (opener?.isConnected) {
     event.preventDefault();
     opener.focus({ preventScroll: true });
   }
@@ -251,7 +195,7 @@ function returnFocus(event: Event) {
 }
 
 function guardContextMenu(event: MouseEvent) {
-  if (props.disabled || !resolveContextTarget(event.target)) {
+  if (!resolveContextTarget(event.target)) {
     event.preventDefault();
     event.stopPropagation();
   }
