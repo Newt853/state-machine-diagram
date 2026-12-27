@@ -13,7 +13,7 @@
 <script lang="ts" setup>
 import type { SplitterProps } from "@nuxt/ui";
 
-import States from "@/states/Index.vue";
+import States from "@/explorer/Index.vue";
 
 const splitterItems: SplitterProps["items"] = [
   { slot: "states", order: 0 },
