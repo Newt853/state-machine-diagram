@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { GODOT_VARIANT_TYPES } from "./godot-variant-types";
+import { STATE_COLORS } from "./state-colors";
 
 const GodotVariantTypeSchema = z.enum(GODOT_VARIANT_TYPES);
+
+const StateColors = z.enum(STATE_COLORS);
 
 const PositionSchema = z.object({
   x: z.number(),
@@ -15,6 +18,7 @@ const StateSchema = z.object({
   position: PositionSchema,
   parentId: z.string().min(1),
   isInitial: z.boolean(),
+  color: StateColors.optional(),
 });
 
 const TransitionPayloadFieldSchema = z.object({

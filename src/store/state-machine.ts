@@ -160,6 +160,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
         isInitial: props.isInitial ?? false,
         parentId: props.parentId ?? machine.value.id,
         description: props.description,
+        color: props.color ?? undefined,
       };
 
       if (!state.id.trim()) throw new Error(stateErrors.STATE_ID_EMPTY);
@@ -290,6 +291,14 @@ export const useStateMachineStore = defineStore("state-machine", () => {
       if (!machine.value) throw new Error(machineErrors.MACHINE_NOT_LOADED);
 
       return transitions.value.find((transition) =>
+        matchesTransition(transition, query),
+      );
+    },
+
+    findAll(query: TransitionQuery): Transition[] {
+      if (!machine.value) throw new Error(machineErrors.MACHINE_NOT_LOADED);
+
+      return transitions.value.filter((transition) =>
         matchesTransition(transition, query),
       );
     },

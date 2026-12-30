@@ -13,6 +13,7 @@ export const mockStateMachine: StateMachine = {
       description: "Player is standing still.",
       isInitial: false,
       parentId: "machine-player-controller",
+      color: "BLUE",
     },
     {
       id: "state-running",
@@ -21,6 +22,7 @@ export const mockStateMachine: StateMachine = {
       description: "Player is moving.",
       isInitial: false,
       parentId: "machine-player-controller",
+      color: "ORANGE",
     },
     {
       id: "state-jumping",
@@ -61,6 +63,12 @@ export const mockStateMachine: StateMachine = {
       id: "transition-idle-running",
       sourceStateId: "state-idle",
       targetStateId: "state-running",
+      condition: "Player presses $move",
+    },
+    {
+      id: "transition-idle-jumping",
+      sourceStateId: "state-idle",
+      targetStateId: "state-jumping",
       condition: "Player presses $move",
     },
     {
