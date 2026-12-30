@@ -2,8 +2,8 @@
   <div class="h-screen flex flex-col">
     <div class="grow">
       <USplitter :items="splitterItems" :ui="{ handle: splitterHandleStyle }">
-        <template #states><States /></template>
-        <template #panel>panel</template>
+        <template #explorer><Explorer /></template>
+        <template #canvas><Canvas /></template>
         <template #inspector>inspector</template>
       </USplitter>
     </div>
@@ -13,11 +13,16 @@
 <script lang="ts" setup>
 import type { SplitterProps } from "@nuxt/ui";
 
-import States from "@/explorer/Index.vue";
+import { setupCanvasFlow } from "$/canvas-flow";
+
+import Explorer from "@/explorer/Index.vue";
+import Canvas from "@/canvas/Index.vue";
+
+setupCanvasFlow();
 
 const splitterItems: SplitterProps["items"] = [
-  { slot: "states", order: 0 },
-  { slot: "panel", order: 1 },
+  { slot: "explorer", order: 0 },
+  { slot: "canvas", order: 1 },
   { slot: "inspector", order: 2 },
 ];
 

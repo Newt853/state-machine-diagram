@@ -1,6 +1,9 @@
+@layer theme, base, xyflow, components, utilities;
+
 @import "./fonts.css";
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@xyflow/vue/style.css";
 
 @theme {
   --font-sans: "Bricolage Grotesque", sans-serif;
