@@ -19,7 +19,8 @@
       "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"],
       "@/*": ["./src/components/*"],
       "&/*": ["./src/assets/*"],
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "$/*": ["./src/composables/*"]
     },
 
     /* Linting */
