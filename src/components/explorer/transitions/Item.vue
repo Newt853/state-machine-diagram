@@ -22,17 +22,7 @@
         <UTooltip :text="getStateTooltipText(target.name)">
           <span class="state" data-action="target">{{ target.name }}</span>
         </UTooltip>
-        <UTooltip :text="condition">
-          <div class="shrink-0 grow flex items-center pl-4">
-            <span class="text-dimmed truncate text-left @max-xs:hidden">
-              {{ condition }}
-            </span>
-            <UIcon
-              name="i-lucide-question-mark"
-              class="size-4 shrink-0 @xs:hidden"
-            />
-          </div>
-        </UTooltip>
+        <Condition :condition />
       </div>
     </UButton>
   </UContextMenu>
@@ -42,6 +32,8 @@
 import type { TransitionsListItem } from "./types";
 
 import { ContextMenuItem } from "@nuxt/ui";
+
+import Condition from "./ItemCondition.vue";
 
 const props = withDefaults(
   defineProps<TransitionsListItem & { selected?: boolean }>(),
