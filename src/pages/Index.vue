@@ -4,7 +4,7 @@
       <USplitter :items="splitterItems" :ui="{ handle: splitterHandleStyle }">
         <template #explorer><Explorer /></template>
         <template #canvas><Canvas /></template>
-        <template #inspector>inspector</template>
+        <template #inspector><Inspector /></template>
       </USplitter>
     </div>
   </div>
@@ -17,6 +17,7 @@ import { setupCanvasFlow } from "$/canvas-flow";
 
 import Explorer from "@/explorer/Index.vue";
 import Canvas from "@/canvas/Index.vue";
+import Inspector from "@/inspector/Index.vue";
 
 setupCanvasFlow();
 
