@@ -1,0 +1,6 @@
+interface:
+  display_name: "State Diagram Architecture"
+  short_description: "Review reuse and enforce project architecture"
+  default_prompt: "Use $state-diagram-architecture to review this change for reuse and architectural risks."
+policy:
+  allow_implicit_invocation: true

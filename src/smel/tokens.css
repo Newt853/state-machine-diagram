@@ -1,0 +1,25 @@
+.smel-token-input {
+  color: var(--color-amber-700);
+}
+.smel-token-state {
+  color: var(--color-emerald-700);
+}
+.smel-token-operator {
+  color: var(--color-sky-700);
+  font-weight: 700;
+}
+.smel-token-property {
+  font-family: var(--font-mono);
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+  border-radius: 0.2em;
+}
+.dark .smel-token-input {
+  color: var(--color-amber-400);
+}
+.dark .smel-token-state {
+  color: var(--color-emerald-400);
+}
+.dark .smel-token-operator {
+  color: var(--color-sky-400);
+}

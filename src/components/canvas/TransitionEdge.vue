@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import type { EdgeProps } from "@xyflow/vue";
-import type { StateColors, Transition } from "~/types/entities";
+import type { Transition } from "~/types/entities";
 
 import { computed, useId } from "vue";
 import { BaseEdge, getBezierPath } from "@xyflow/vue";

@@ -9,6 +9,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
   // State ----------------------------------------------------------------------------------------
   const machine = ref<StateMachine | null>(null);
   const filePath = ref<string | null>(null);
+  const selectedTransitionId = ref<string>();
   const isDirty = ref(false);
 
   // Getters --------------------------------------------------------------------------------------
@@ -22,12 +23,14 @@ export const useStateMachineStore = defineStore("state-machine", () => {
 
   const machineActions = {
     load(data: StateMachine, path?: string) {
+      selectedTransitionId.value = undefined;
       machine.value = migrateMachine(structuredClone(data));
       filePath.value = path ?? null;
       isDirty.value = false;
     },
 
     new(name: string) {
+      selectedTransitionId.value = undefined;
       machine.value = {
         id: crypto.randomUUID(),
         name,
@@ -59,6 +62,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
     },
 
     close() {
+      selectedTransitionId.value = undefined;
       machine.value = null;
       filePath.value = null;
       isDirty.value = false;
@@ -377,6 +381,7 @@ export const useStateMachineStore = defineStore("state-machine", () => {
   };
 
   return {
+    selectedTransitionId,
     machine: { ...machineActions, ref: machine, filePath, isDirty },
     states: { ...stateActions, ref: states },
     transitions: { ...transitionActions, ref: transitions },

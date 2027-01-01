@@ -29,7 +29,11 @@
           v-for="i in transitions"
           :key="i.id"
           v-bind="i"
-          @click="console.log('clicked')"
+          :selected="
+            i.id === (store.selectedTransitionId ?? transitions[0]?.id)
+          "
+          @click="store.selectedTransitionId = i.id"
+          @edit="store.selectedTransitionId = i.id"
           @click-source="(i) => console.log(i.id)"
           @click-target="(i) => console.log(i.id)"
         />
@@ -48,14 +52,12 @@
 <script lang="ts" setup>
 import type { TransitionsListItem } from "./types.ts";
 
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useStateMachineStore } from "~/store/state-machine";
 
 import TransitionItem from "./Item.vue";
 
 const store = useStateMachineStore();
-
-const selected = ref<string | undefined>();
 
 const transitions = computed<TransitionsListItem[]>(() =>
   store.transitions.ref.map((transition) => {

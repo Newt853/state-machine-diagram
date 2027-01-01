@@ -11,6 +11,12 @@ export default defineConfig(() => ({
   plugins: [
     vue(),
     ui({
+      icon: {
+        clientBundle: {
+          scan: true,
+          icons: ["lucide:joystick", "lucide:circle-dot"],
+        },
+      },
       ui: {
         colors: {
           neutral: "zinc",

@@ -1,6 +1,7 @@
 @layer theme, base, xyflow, components, utilities;
 
 @import "./fonts.css";
+@import "../../smel/tokens.css";
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "@xyflow/vue/style.css";

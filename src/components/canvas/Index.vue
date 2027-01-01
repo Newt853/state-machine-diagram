@@ -7,7 +7,7 @@
         <StateNodeComponent v-bind="props" />
       </template>
       <template #edge-transition="props">
-        <TransitionEdgeComponent v-bind="props" />
+        <TransitionEdgeComponent v-if="props.data" v-bind="props" :data="props.data" />
       </template>
     </VueFlow>
   </div>

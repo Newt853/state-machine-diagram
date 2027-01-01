@@ -3,7 +3,7 @@
     <UButton
       block
       color="neutral"
-      variant="ghost"
+      :variant="selected ? 'soft' : 'ghost'"
       icon="i-lucide-route-arrow-right"
       class="justify-start gap-3 group"
       :ui="{ leadingIcon: 'size-4' }"
@@ -40,13 +40,14 @@ const props = withDefaults(
   { selected: false },
 );
 const emit = defineEmits<{
+  edit: [];
   click: [event: MouseEvent];
   clickSource: [state: TransitionsListItem["source"]];
   clickTarget: [state: TransitionsListItem["target"]];
 }>();
 
 const options: ContextMenuItem[] = [
-  { label: "Edit Transition", icon: "i-lucide-pencil" },
+  { label: "Edit Transition", icon: "i-lucide-pencil", onSelect: () => emit("edit") },
   { label: "Remove Transition", icon: "i-lucide-trash", color: "error" },
 ];
 
