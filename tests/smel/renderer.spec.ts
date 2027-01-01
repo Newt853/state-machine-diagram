@@ -48,6 +48,6 @@ test("empty renderer and reactive updates", async () => {
   const w = mount(SmelRenderer, { global, props: { content: "" } });
   expect(w.text()).toBe("");
   await w.setProps({ content: "&x $y !! `a`" });
-  expect(w.text()).toBe("x y !! a");
+  expect(w.text()).toBe("x y NOT a");
   w.unmount();
 });

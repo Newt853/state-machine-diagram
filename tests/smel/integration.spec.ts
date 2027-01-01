@@ -48,3 +48,38 @@ test("two real UEditors support slots, reactive options and teardown", async () 
   }
   expect(document.querySelector("[role=listbox]")).toBeNull();
 });
+test("a longer state completion replaces the whole reference from inside", async () => {
+  HTMLElement.prototype.scrollIntoView ??= vi.fn();
+  const w = mount(SmelEditor, {
+    global: { plugins: [ui] },
+    attachTo: document.body,
+    props: {
+      modelValue: "$Dead",
+      inputs: { items: [] },
+      states: {
+        items: [{ label: "Dead" }, { label: "DeadBurn" }, { label: "Idle" }],
+      },
+    },
+    slots: { state: ({ item }) => h("strong", item.label) },
+  });
+  try {
+    await vi.waitFor(() => expect(w.find(".tiptap").exists()).toBe(true));
+    const editor = (
+      w.findComponent({ name: "Editor" }).vm as unknown as {
+        editor: import("@tiptap/vue-3").Editor;
+      }
+    ).editor;
+    editor.commands.setTextSelection(2);
+    await vi.waitFor(() =>
+      expect(document.querySelector("[role=listbox]")?.textContent).toBe(
+        "DeadBurn",
+      ),
+    );
+    document
+      .querySelector("[role=option]")!
+      .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(editor.getText()).toBe("$DeadBurn");
+  } finally {
+    w.unmount();
+  }
+});

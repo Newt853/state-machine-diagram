@@ -38,7 +38,21 @@ test("labels and separators with empty groups", () => {
           { label: "walk" },
         ],
       },
-      "jump",
+      "jum",
     )[0],
   ).toHaveLength(2);
+});
+test("only longer completions survive an exact match, even with groups and a limit", () => {
+  const items = [
+    [
+      { label: "Dead" },
+      { label: "Undead" },
+      { label: "DeadEnd", disabled: true },
+    ],
+  ];
+  expect(menuGroups({ items }, "Dead")).toEqual([]);
+  items.push([{ label: "DeadBurn" }]);
+  expect(menuGroups({ items, limit: 1 }, "Dead")).toEqual([
+    [{ label: "DeadBurn" }],
+  ]);
 });

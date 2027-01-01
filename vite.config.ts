@@ -14,7 +14,7 @@ export default defineConfig(() => ({
       icon: {
         clientBundle: {
           scan: true,
-          icons: ["lucide:joystick", "lucide:circle-dot"],
+          icons: ["lucide:joystick", "lucide:diamond"],
         },
       },
       ui: {

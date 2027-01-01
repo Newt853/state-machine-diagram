@@ -30,6 +30,13 @@ export function menuGroups(
     empty = "No matches",
   } = options;
   const groups = (Array.isArray(items[0]) ? items : [items]) as Item[][];
+  const exact =
+    query.length > 0 &&
+    groups.some((group) =>
+      group.some(
+        (item) => !item.type && !item.disabled && item.label === query,
+      ),
+    );
   let left = options.limit ?? 42;
   const result: Item[][] = [];
   for (const group of groups) {
@@ -56,6 +63,10 @@ export function menuGroups(
         else if (rows.length) pending = [item];
       } else if (
         isIdentifier(item.label) &&
+        (!exact ||
+          (!item.disabled &&
+            item.label !== query &&
+            item.label.startsWith(query))) &&
         (filter
           ? filter(item, query)
           : filterFields.some((field) =>
@@ -70,5 +81,6 @@ export function menuGroups(
     flush();
     if (rows.length) result.push(rows);
   }
+  if (exact) return result;
   return result.length ? result : [[{ type: "label", label: empty }]];
 }

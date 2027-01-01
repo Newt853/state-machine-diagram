@@ -61,6 +61,6 @@ test("middle replacement maps past unicode and blank lines", () => {
   expect(suggestionMatch("$", e.state.doc.resolve(10))).toEqual({
     range: { from: 7, to: 14 },
     text: "$Player",
-    query: "Pl",
+    query: "Player",
   });
 });

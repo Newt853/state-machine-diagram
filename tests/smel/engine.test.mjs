@@ -73,7 +73,7 @@ test("odd and even escapes", () => {
 });
 test("suggestion boundaries and full range", () => {
   assert.deepEqual(matchAt("(&jump)", 4, "&"), {
-    query: "ju",
+    query: "jump",
     text: "&jump",
     range: { from: 1, to: 6 },
   });
@@ -93,4 +93,15 @@ test("suggestion boundaries and full range", () => {
     );
   }
   assert.equal(tokenize("")[0], undefined);
+});
+test("query and replacement cover the entire token at every cursor position", () => {
+  for (const text of ["$Idle", "$Dead", "&jump"]) {
+    for (let i = 1; i <= text.length; i++) {
+      assert.deepEqual(matchAt("(" + text + ")", 1 + i, text[0]), {
+        query: text.slice(1),
+        text,
+        range: { from: 1, to: text.length + 1 },
+      });
+    }
+  }
 });

@@ -95,7 +95,7 @@ export function matchAt(
     return null;
   return {
     range: { from, to },
-    query: s.slice(from + 1, cursor),
+    query: s.slice(from + 1, to),
     text: s.slice(from, to),
   };
 }

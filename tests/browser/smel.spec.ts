@@ -36,7 +36,9 @@ for (const [char, type, query, value] of [
       .locator("[data-smel=" + type + "]");
     await expect(token).toHaveText(value);
     await expect(
-      token.locator(type === "state" ? "svg circle" : "svg path").first(),
+      token
+        .locator(type === "state" ? "svg.iconify--lucide path" : "svg path")
+        .first(),
     ).toBeAttached();
     await expect(token.locator("svg")).toBeVisible();
   });
@@ -51,7 +53,16 @@ test("property, literal markup, operators and dark mode", async ({ page }) => {
   const preview = page.getByTestId("preview");
   await expect(preview.locator("code")).toHaveText("&jump <b> سلام");
   await expect(preview.locator("b")).toHaveCount(0);
-  await expect(preview.locator("[data-smel=operator] > span")).toHaveCount(3);
+  await expect(preview.locator("[data-smel=operator] > span")).toHaveText([
+    "AND",
+    "OR",
+    "NOT",
+  ]);
+  await expect(editor.locator(".smel-token-operator")).toHaveText([
+    "&&",
+    "||",
+    "!!",
+  ]);
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await expect(editor.locator(".smel-token-property")).toBeVisible();
 });
@@ -68,7 +79,7 @@ test("escape, invalid boundaries and pointer replacement mid-token", async ({
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(editor.locator("[data-decoration-id]")).toHaveCount(0);
-  await page.keyboard.insertText("x &jxxx");
+  await page.keyboard.insertText("x &jum");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
@@ -135,4 +146,24 @@ test("source is plain text through undo and redo", async ({ page }) => {
   await expect(page.getByTestId("preview").locator("[data-smel]")).toHaveCount(
     3,
   );
+});
+test("exact references stay closed at the start, middle and end of a token", async ({
+  page,
+}) => {
+  const editor = page.locator(".tiptap");
+  await page.keyboard.insertText("$Idle $Dead &jump");
+  for (const text of ["$Idle", "$Dead", "&jump"]) {
+    const token = editor.getByText(text, { exact: true });
+    await token.click();
+    await expect(editor.locator("[data-decoration-id]")).toHaveCount(0);
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await page.keyboard.press("Home");
+    const start = "$Idle $Dead &jump".indexOf(text);
+    for (let i = 0; i <= start; i++) await page.keyboard.press("ArrowRight");
+    for (let i = 1; i <= text.length; i++) {
+      await expect(editor.locator("[data-decoration-id]")).toHaveCount(0);
+      await expect(page.getByRole("listbox")).toHaveCount(0);
+      if (i < text.length) await page.keyboard.press("ArrowRight");
+    }
+  }
 });

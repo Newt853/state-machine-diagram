@@ -27,7 +27,7 @@
             variant="soft"
             size="sm"
             class="align-baseline font-mono font-semibold"
-            >{{ token.raw }}</UBadge
+            >{{ operatorLabels[token.raw] ?? token.raw }}</UBadge
           >
           <span
             v-else
@@ -38,7 +38,7 @@
               :name="
                 token.type === 'input'
                   ? 'i-lucide-joystick'
-                  : 'i-lucide-circle-dot'
+                  : 'i-lucide-diamond'
               "
               class="size-[1em] self-center"
               aria-hidden="true"
@@ -54,6 +54,11 @@ import { computed, type Component } from "vue";
 import { tokenize, type SmelToken, type SmelTokenType } from "./engine";
 
 type Semantic = Exclude<SmelTokenType, "text">;
+const operatorLabels: Record<string, string> = {
+  "&&": "AND",
+  "||": "OR",
+  "!!": "NOT",
+};
 const props = defineProps<{
   content: string;
   renderers?: Partial<Record<Semantic, Component>>;

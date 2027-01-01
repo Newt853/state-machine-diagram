@@ -46,7 +46,12 @@ onMounted(async () => {
     limit: Infinity,
     appendTo: () => document.body,
     suggestion: {
-      findSuggestionMatch: ({ $position }) => suggestionMatch(char, $position),
+      findSuggestionMatch: ({ $position }) => {
+        const match = suggestionMatch(char, $position);
+        if (!match) return null;
+        // No session or keyboard interception for an already complete reference.
+        return menuGroups(props, match.query).length ? match : null;
+      },
     },
     onSelect(instance, range, item) {
       if (item.type || item.disabled || instance.isDestroyed) return;
@@ -72,7 +77,7 @@ onMounted(async () => {
           h(UIcon, {
             name:
               item.icon ??
-              (char === "&" ? "i-lucide-joystick" : "i-lucide-circle-dot"),
+              (char === "&" ? "i-lucide-joystick" : "i-lucide-diamond"),
             class: [
               styles.value.itemLeadingIcon(),
               char === "&" ? "smel-token-input" : "smel-token-state",
