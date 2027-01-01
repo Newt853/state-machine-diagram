@@ -18,6 +18,21 @@ export interface SuggestionOptions {
   empty?: string;
 }
 
+function itemGroups(items: SuggestionOptions["items"]): Item[][] {
+  return (Array.isArray(items[0]) ? items : [items]) as Item[][];
+}
+
+export function hasExactItem(items: SuggestionOptions["items"], query: string) {
+  return (
+    query.length > 0 &&
+    itemGroups(items).some((group) =>
+      group.some(
+        (item) => !item.type && !item.disabled && item.label === query,
+      ),
+    )
+  );
+}
+
 export function menuGroups(
   options: SuggestionOptions,
   query: string,
@@ -29,14 +44,8 @@ export function menuGroups(
     sort,
     empty = "No matches",
   } = options;
-  const groups = (Array.isArray(items[0]) ? items : [items]) as Item[][];
-  const exact =
-    query.length > 0 &&
-    groups.some((group) =>
-      group.some(
-        (item) => !item.type && !item.disabled && item.label === query,
-      ),
-    );
+  const groups = itemGroups(items);
+  const exact = hasExactItem(items, query);
   let left = options.limit ?? 42;
   const result: Item[][] = [];
   for (const group of groups) {

@@ -9,6 +9,7 @@ import UIcon from "@nuxt/ui/components/Icon.vue";
 import theme from "#build/ui/editor-suggestion-menu";
 import { suggestionMatch } from "./highlight";
 import {
+  hasExactItem,
   menuGroups,
   type SmelSuggestionItem,
   type SuggestionOptions,
@@ -46,6 +47,16 @@ onMounted(async () => {
     limit: Infinity,
     appendTo: () => document.body,
     suggestion: {
+      shouldShow: ({ transaction, query, range }): boolean => {
+        if (transaction.docChanged || !query) return true;
+        // Exact matches reach this point only when longer completions exist.
+        if (hasExactItem(props.items, query)) return true;
+        if (transaction.getMeta("pointer") || transaction.getMeta("blur"))
+          return false;
+        // Keyboard navigation may continue typing, but cannot start a new session.
+        const previous = menu.plugin.getState(editor.state);
+        return previous?.active === true && previous.range.from === range.from;
+      },
       findSuggestionMatch: ({ $position }) => {
         const match = suggestionMatch(char, $position);
         if (!match) return null;

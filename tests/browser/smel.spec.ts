@@ -167,3 +167,32 @@ test("exact references stay closed at the start, middle and end of a token", asy
     }
   }
 });
+for (const [token, prefix] of [
+  ["$FreshState", "$Ru"],
+  ["&freshInput", "&ju"],
+]) {
+  test(
+    "first and repeated clicks stay quiet for " + token,
+    async ({ page }) => {
+      const editor = page.locator(".tiptap");
+      const menu = page.getByRole("listbox");
+      await page.keyboard.insertText("When " + token);
+      await expect(menu).toHaveText("No matches");
+      const reference = editor.getByText(token, { exact: true });
+      await reference.click();
+      await expect(menu).toHaveCount(0);
+      await expect(editor.locator("[data-decoration-id]")).toHaveCount(0);
+      await page.getByTestId("preview").click();
+      await reference.click();
+      await expect(menu).toHaveCount(0);
+      await page.keyboard.press("End");
+      await page.keyboard.insertText(" " + prefix + " ");
+      await editor.getByText(prefix, { exact: true }).click();
+      await expect(editor.locator("[data-decoration-id]")).toHaveCount(0);
+      await expect(menu).toHaveCount(0);
+      await page.keyboard.press("End");
+      await page.keyboard.insertText(prefix);
+      await expect(menu.getByRole("option")).toHaveCount(1);
+    },
+  );
+}
